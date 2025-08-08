@@ -1,0 +1,148 @@
+{
+  "name": "Moderación y Clasificación",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "moderate",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1200,
+        -576
+      ],
+      "id": "1a544d59-1d10-43e5-9993-6a68dc134f86",
+      "name": "Webhook",
+      "webhookId": "a4b02114-dfc9-47c7-bb12-eb1c4f3cef3d"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://192.168.18.193:5000/classify",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "text",
+              "value": "={{$json.body[\"text\"]}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -896,
+        -608
+      ],
+      "id": "33a44b56-382a-49c6-854f-4c19b3f2adc9",
+      "name": "HTTP Request",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        -368,
+        -640
+      ],
+      "id": "63108306-3940-44b2-9764-1f8891aa11be",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e68c5f19-0313-42cf-8122-36d3eb36f039",
+              "name": "isSafe",
+              "value": "={{$json[\"label\"] !== \"toxic\" || $json[\"score\"] < 0.5}}",
+              "type": "string"
+            },
+            {
+              "id": "b7b56a2f-a1a7-4aba-93a5-0b42eb1cc170",
+              "name": "category",
+              "value": "={{$json[\"category\"]}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -608,
+        -640
+      ],
+      "id": "b3a9fb6c-b816-41bc-906f-d583e7258e7c",
+      "name": "Edit Fields1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "ed093f3a-36c1-418e-9d7b-447a327fecda",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "265b4e34956617fe6d9301f75479a0e4e1ea62d073fb7114a4285cdf239293da"
+  },
+  "id": "CH4qmUKg9DzOJ3xg",
+  "tags": []
+}
